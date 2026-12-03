@@ -1,0 +1,127 @@
+{
+ "client": "66936",
+ "config": "sea_66978",
+ "engine": "src/cocos2d-js-min.6832d.js",
+ "scripts": [
+  "src/assets/extension/ext/ext.min.30038.js",
+  "src/assets/extension/i18n/i18n.41486.js"
+ ],
+ "bundleVers": {
+  "internal": "d0832",
+  "resources": "96ae6",
+  "login": "705e3",
+  "activity": "0e27e",
+  "battle": "7fe65"
+ },
+ "prefab": {
+  "bundle": "activity",
+  "path": "prefabs/view/TowerGame/ActViewTowerGame_1021"
+ },
+ "resultPrefab": {
+  "bundle": "battle",
+  "path": "prefabs/view/battle_view_result_activity"
+ },
+ "placeholders": {
+  "bfcdcOInztLN5hF+1bo3fmB": {
+   "name": "ActView390RewardItem",
+   "fields": [
+    "node",
+    "item",
+    "mark",
+    "sp_get",
+    "btn_get",
+    "node_black",
+    "img_got",
+    "img_red",
+    "img_mark_di",
+    "sp_mark_di"
+   ]
+  },
+  "5beb6ERPiVEsr5CJBkVuCct": {
+   "name": "BaseItem",
+   "fields": [
+    "itemName",
+    "touchEnable",
+    "node",
+    "icon",
+    "frame",
+    "num",
+    "level",
+    "leftType",
+    "heroStarComp",
+    "starParent",
+    "rightType",
+    "iconFrame",
+    "lb_stage",
+    "runeLevel",
+    "colorEffect",
+    "effect",
+    "starPrefab"
+   ]
+  },
+  "83131NvqBVL3aG+ucZ2EsYr": {
+   "name": "HeroStarComponent",
+   "fields": [
+    "node",
+    "stars",
+    "effects",
+    "normalStarLevelNode"
+   ]
+  },
+  "461408Nm/lDK4y1miwQZxNv": {
+   "name": "RoleSpineHandler",
+   "fields": [
+    "isShowTitle",
+    "node",
+    "titleComponent",
+    "top",
+    "lb_r_name",
+    "display"
+   ]
+  },
+  "d0f22uslUdC6pEiRh3nJfSo": {
+   "name": "TitleComponent",
+   "fields": [
+    "node",
+    "designationFrame",
+    "effect",
+    "lb_designation"
+   ]
+  },
+  "50791V5V/9GBaRP8igMrjeg": {
+   "name": "LabelColorGradualEffect",
+   "fields": [
+    "node",
+    "_beginColor",
+    "_endColor"
+   ]
+  },
+  "95bacekazRIM5Uf3pmX6TFP": {
+   "name": "ScrollerListComponent",
+   "fields": [
+    "itemComponentName",
+    "autoFitCenter",
+    "onceCreateCount",
+    "needPlayAnimation",
+    "useVirtualLayout",
+    "node",
+    "content",
+    "scrollerView",
+    "item",
+    "oncePlayCount"
+   ]
+  },
+  "2d95daC769CBpsv9+BFghPQ": {
+   "name": "BattleResultRewardItem",
+   "fields": [
+    "node",
+    "reward_item",
+    "img_tag",
+    "lb_tag"
+   ]
+  }
+ },
+ "actCode": 1311332,
+ "builtAt": "2026-12-03T09:04:06.629Z",
+ "standalone": true
+}
