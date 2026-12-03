@@ -1,0 +1,2 @@
+# Keep the exported files byte for byte (minified engine/game code, packed JSON, fonts).
+* -text

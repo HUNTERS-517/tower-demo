@@ -4,3 +4,10 @@ desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# Local Cloudflare dev files (.dev.vars holds the test password)
+.dev.vars
+.wrangler/
+
+# Built upload folder (deploy/pack.ps1)
+deploy/dist/
