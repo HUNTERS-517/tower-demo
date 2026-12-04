@@ -1,8 +1,14 @@
-// Cloudflare Pages (advanced mode): gate the whole site behind one shared password.
+// Cloudflare Pages (advanced mode): optionally gate the whole site behind one shared password.
 // Pages runs this file instead of serving it, so it is never downloadable.
-// Set the password as a secret named PASSWORD (dashboard: Settings > Variables and Secrets,
-// or `npx wrangler pages secret put PASSWORD`). Any username works; only the password is checked.
-// Without PASSWORD set, every request is refused, so the site never opens by accident.
+//
+// Two settings, each read from Workers KV (namespace bound as SITE_KV) first, then from the
+// project's variables/secrets:
+//   protect  (KV key `protect`,  or variable IS_PROTECT)  true/1/on/yes = ask for the password.
+//            Anything else, or unset, = site is open to everyone (the default).
+//   password (KV key `password`, or secret PASSWORD)      the shared password.
+// KV changes apply within about a minute; variables and secrets need a redeploy.
+// Any username works; only the password is checked. With protect on and no password set,
+// every request is refused, so the site never opens by accident.
 
 const REALM = 'Tower demo'; // Label in the browser login prompt only; unrelated to the domain.
 
@@ -31,6 +37,18 @@ function passwordFrom(request) {
   }
 }
 
+const ON = new Set(['true', '1', 'on', 'yes']);
+
+async function setting(env, kvKey, envName) {
+  if (env.SITE_KV) {
+    // cacheTtl: read from the edge cache for up to 60 s instead of hitting KV every request.
+    const value = await env.SITE_KV.get(kvKey, { cacheTtl: 60 });
+    if (value !== null) return value.trim();
+  }
+  const value = env[envName];
+  return value == null ? '' : String(value).trim();
+}
+
 async function sameSecret(a, b) {
   // Compare digests so the check takes the same time whatever the input.
   const enc = new TextEncoder();
@@ -43,10 +61,14 @@ async function sameSecret(a, b) {
 
 export default {
   async fetch(request, env) {
-    if (!env.PASSWORD) return new Response('Site is not configured.', { status: 503 });
+    const protect = ON.has((await setting(env, 'protect', 'IS_PROTECT')).toLowerCase());
+    if (!protect) return env.ASSETS.fetch(request);
+
+    const password = await setting(env, 'password', 'PASSWORD');
+    if (!password) return new Response('Site is not configured.', { status: 503 });
 
     const given = passwordFrom(request);
-    if (given === null || !(await sameSecret(given, env.PASSWORD))) {
+    if (given === null || !(await sameSecret(given, password))) {
       return unauthorized('Cần mật khẩu để vào game.');
     }
 

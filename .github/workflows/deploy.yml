@@ -1,7 +1,7 @@
 # Deploys the site to Cloudflare Pages on every push to main (or by hand from the Actions tab).
 # Same output as deploy/pack.ps1: the tracked game files plus deploy/_worker.js at the root.
 # Needs repo secrets CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit) and CLOUDFLARE_ACCOUNT_ID.
-# The site password stays in Cloudflare (SITE_KV or the PASSWORD secret), not in GitHub.
+# The site password stays in Cloudflare (SITE_KV keys protect/password, or IS_PROTECT/PASSWORD), not in GitHub.
 name: Deploy to Cloudflare Pages
 
 on:
