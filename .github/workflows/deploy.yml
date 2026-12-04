@@ -1,0 +1,40 @@
+# Deploys the site to Cloudflare Pages on every push to main (or by hand from the Actions tab).
+# Same output as deploy/pack.ps1: the tracked game files plus deploy/_worker.js at the root.
+# Needs repo secrets CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit) and CLOUDFLARE_ACCOUNT_ID.
+# The site password stays in Cloudflare (SITE_KV or the PASSWORD secret), not in GitHub.
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+env:
+  PROJECT_NAME: tower-demo-517
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build deploy/dist
+        run: |
+          mkdir -p deploy/dist
+          git archive HEAD | tar -x -C deploy/dist
+          rm -rf deploy/dist/deploy deploy/dist/.github deploy/dist/README.md deploy/dist/.gitignore deploy/dist/.gitattributes
+          cp deploy/_worker.js deploy/dist/
+          echo "$(find deploy/dist -type f | wc -l) files in deploy/dist"
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy deploy/dist --project-name=${{ env.PROJECT_NAME }} --branch=main --commit-dirty=true

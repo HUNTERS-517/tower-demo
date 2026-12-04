@@ -25,7 +25,15 @@ Pages site). Everything is relative; no server code, no external requests.
 `deploy/_worker.js` puts the whole site behind one password (browser login prompt, any
 username). Pages runs it only from the root of the uploaded folder, so `deploy/pack.ps1`
 builds `deploy/dist/` (git-ignored): the game files as they are on disk plus `_worker.js`.
-Without the `PASSWORD` secret the site answers 503. The project name is the domain
+The password comes from Workers KV when a namespace is bound as `SITE_KV` (key `password`;
+edit it in the dashboard and it applies within about a minute, no redeploy), else from the
+`PASSWORD` secret (needs a redeploy after each change). With neither the site answers 503.
+
+KV setup, once: Storage & Databases > KV > Create a namespace (any name), add key `password`
+with the password as value; then the Pages project > Settings > Bindings > Add > KV namespace,
+variable name `SITE_KV`, pick the namespace; deploy once more so the binding applies.
+
+The project name is the domain
 (`tower-demo-517` -> `tower-demo-517.pages.dev`); `REALM` in the worker is only the
 login prompt's label.
 
@@ -44,6 +52,11 @@ to the next deployment). Check once in a private window that the site asks for t
 Git integration (Linux build): build command
 `mkdir -p deploy/dist && git archive HEAD | tar -x -C deploy/dist && cp deploy/_worker.js deploy/dist/ && rm -rf deploy/dist/deploy deploy/dist/README.md`,
 output directory `deploy/dist`.
+
+GitHub Actions: `.github/workflows/deploy.yml` builds the same `deploy/dist` and deploys it
+on every push to `main` (or Actions > Deploy to Cloudflare Pages > Run workflow). Repo secrets
+needed: `CLOUDFLARE_API_TOKEN` (custom token, Account > Cloudflare Pages > Edit) and
+`CLOUDFLARE_ACCOUNT_ID`. The Pages project must exist already (create it once as above).
 
 Local test: put `PASSWORD=...` in `deploy/dist/.dev.vars`, then `npx wrangler pages dev deploy/dist`
 (the next pack wipes it).
