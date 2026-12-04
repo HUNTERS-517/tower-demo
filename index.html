@@ -8,12 +8,186 @@
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
     #GameDiv { position: absolute; inset: 0; }
     #GameCanvas { width: 100%; height: 100%; }
-    #status { position: absolute; left: 6px; top: 6px; color: #ddd; font: 12px/1.4 monospace; pointer-events: none; z-index: 10; }
+    /* boot.js writes its stage here; the loader below reads it */
+    #status { display: none; }
+
+    /* ---------- loading screen ---------- */
+    #loader {
+      position: absolute; inset: 0; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 50% 35%, #2b3f7a 0%, #141d3d 55%, #070a18 100%);
+      color: #fff; font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      transition: opacity .5s ease;
+      user-select: none;
+    }
+    #loader.done { opacity: 0; pointer-events: none; }
+
+    /* stars */
+    #loader::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fff8, transparent),
+        radial-gradient(1px 1px at 28% 72%, #fff6, transparent),
+        radial-gradient(1.5px 1.5px at 44% 12%, #fff7, transparent),
+        radial-gradient(1px 1px at 63% 33%, #fff5, transparent),
+        radial-gradient(2px 2px at 78% 20%, #fff8, transparent),
+        radial-gradient(1px 1px at 88% 64%, #fff6, transparent),
+        radial-gradient(1.5px 1.5px at 18% 48%, #fff5, transparent),
+        radial-gradient(1px 1px at 70% 82%, #fff5, transparent);
+      animation: twinkle 3s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
+
+    /* tower of falling blocks */
+    .tower {
+      position: relative; width: 120px; height: 150px; margin-bottom: 28px;
+    }
+    .tower::after { /* ground */
+      content: ""; position: absolute; left: -30px; right: -30px; bottom: -4px; height: 4px;
+      border-radius: 2px; background: linear-gradient(90deg, transparent, #7fa6ff88, transparent);
+    }
+    .blk {
+      position: absolute; left: 50%; height: 24px; border-radius: 4px;
+      box-shadow: inset 0 -4px 0 #0003, inset 0 3px 0 #fff4;
+      opacity: 0;
+      animation: drop 3.2s cubic-bezier(.5,0,.75,0) infinite;
+    }
+    .blk::before { /* windows */
+      content: ""; position: absolute; inset: 7px 10px 9px;
+      background: repeating-linear-gradient(90deg, #fff9 0 8px, transparent 8px 16px);
+      border-radius: 1px; opacity: .75;
+    }
+    .blk:nth-child(1) { --y: 0px;   width: 96px; margin-left: -48px; background: #f0844c; animation-delay: 0s; }
+    .blk:nth-child(2) { --y: 26px;  width: 88px; margin-left: -42px; background: #f5c544; animation-delay: .35s; }
+    .blk:nth-child(3) { --y: 52px;  width: 80px; margin-left: -41px; background: #5fd08a; animation-delay: .7s; }
+    .blk:nth-child(4) { --y: 78px;  width: 72px; margin-left: -35px; background: #4cb6f0; animation-delay: 1.05s; }
+    .blk:nth-child(5) { --y: 104px; width: 64px; margin-left: -33px; background: #b07cf0; animation-delay: 1.4s; }
+    @keyframes drop {
+      0%   { bottom: 170px; opacity: 0; }
+      6%   { opacity: 1; }
+      14%  { bottom: var(--y); animation-timing-function: ease-out; }
+      17%  { bottom: calc(var(--y) + 5px); animation-timing-function: ease-in; }
+      20%  { bottom: var(--y); opacity: 1; }
+      82%  { bottom: var(--y); opacity: 1; }
+      92%  { bottom: var(--y); opacity: 0; }
+      100% { bottom: var(--y); opacity: 0; }
+    }
+
+    .title {
+      font-size: 26px; font-weight: 700; letter-spacing: .5px; margin-bottom: 22px;
+      background: linear-gradient(180deg, #fff 30%, #ffd77a);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 2px 12px #ffb34733;
+    }
+    .bar {
+      position: relative; width: min(72vw, 300px); height: 12px; border-radius: 6px;
+      background: #ffffff1a; box-shadow: inset 0 1px 3px #0008; overflow: hidden;
+    }
+    .bar-fill {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #ffb347, #ffd86b);
+      box-shadow: 0 0 10px #ffc85799;
+      transition: width .25s linear;
+    }
+    .bar-fill::after { /* moving shine */
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent 0, #fff6 50%, transparent 100%);
+      background-size: 60px 100%; background-repeat: no-repeat;
+      animation: shine 1.2s linear infinite;
+    }
+    @keyframes shine { from { background-position: -60px 0; } to { background-position: 360px 0; } }
+    .meta {
+      display: flex; justify-content: space-between; width: min(72vw, 300px);
+      margin-top: 10px; font-size: 13px; color: #c9d4ff;
+    }
+    .pct { font-variant-numeric: tabular-nums; font-weight: 600; color: #ffd86b; }
+    #loader.error .bar-fill { background: #e5484d; box-shadow: none; }
+    #loader.error .bar-fill::after, #loader.error .blk { animation-play-state: paused; }
+    #loader.error .msg { color: #ff9a9d; }
   </style>
 </head>
 <body>
   <div id="GameDiv"><canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas></div>
   <div id="status">loading…</div>
+
+  <div id="loader" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="tower">
+      <div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div>
+    </div>
+    <div class="title">Xây Nhà Mơ Ước</div>
+    <div class="bar"><div class="bar-fill"></div></div>
+    <div class="meta"><span class="msg">Đang khởi động…</span><span class="pct">0%</span></div>
+  </div>
+
+  <script>
+  (function () {
+    // boot.js reports its stage by writing to #status: "engine" → "code" → "bundles" → "view" → "" (ready),
+    // or "ERROR …". Each stage gets a range of the bar; inside a stage the bar creeps toward the stage's end.
+    var STAGES = {
+      "":        null,
+      "engine":  { from: 8,  to: 30, text: "Đang tải engine…" },
+      "code":    { from: 30, to: 45, text: "Đang nạp mã game…" },
+      "bundles": { from: 45, to: 80, text: "Đang tải tài nguyên…" },
+      "view":    { from: 80, to: 97, text: "Đang dựng màn chơi…" }
+    };
+    var loader = document.getElementById("loader");
+    var fill = loader.querySelector(".bar-fill");
+    var pctEl = loader.querySelector(".pct");
+    var msgEl = loader.querySelector(".msg");
+    var status = document.getElementById("status");
+
+    var shown = 0, target = { from: 0, to: 8 }, finished = false, timer;
+
+    function render(p) {
+      shown = p;
+      var v = Math.floor(p);
+      fill.style.width = p + "%";
+      pctEl.textContent = v + "%";
+      loader.setAttribute("aria-valuenow", v);
+    }
+    function tick() {
+      // ease toward the end of the current stage, never reaching it until boot moves on
+      var gap = target.to - shown;
+      if (gap > 0.05) render(Math.max(shown, target.from) + gap * 0.04);
+    }
+    function finish() {
+      if (finished) return;
+      finished = true;
+      clearInterval(timer);
+      msgEl.textContent = "Sẵn sàng!";
+      render(100);
+      setTimeout(function () {
+        loader.classList.add("done");
+        setTimeout(function () { loader.remove(); }, 600);
+      }, 250);
+    }
+    function onStatus() {
+      var s = (status.textContent || "").trim();
+      if (/^ERROR/.test(s)) {
+        clearInterval(timer);
+        loader.classList.add("error");
+        msgEl.textContent = "Lỗi tải game – hãy tải lại trang";
+        msgEl.title = s;
+        return;
+      }
+      if (s === "") return finish();
+      var st = STAGES[s];
+      if (st) {
+        target = st;
+        msgEl.textContent = st.text;
+        if (shown < st.from) render(st.from);
+      }
+    }
+
+    new MutationObserver(onStatus).observe(status, { childList: true, characterData: true, subtree: true });
+    timer = setInterval(tick, 50);
+    // safety net in case the status text is missed
+    var ready = setInterval(function () {
+      if (window.__towerReady) { clearInterval(ready); finish(); }
+    }, 300);
+  })();
+  </script>
   <script src="boot.js"></script>
 </body>
 </html>
